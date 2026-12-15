@@ -2,7 +2,7 @@ import logging
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Union
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
@@ -24,7 +24,7 @@ def fetch_html(url: str) -> Optional[str]:
         logging.error(f"Сетевая ошибка при запросе к {url}: {e}")
         return None
 
-def parse_books(html: str) -> List[Dict[str, str]]:
+def parse_books(html: str) -> List[Dict[str, Union[str, float, None]]]:
     soup = BeautifulSoup(html, "html.parser")
     items = soup.find_all("article", class_="product_pod")
     
@@ -40,13 +40,13 @@ def parse_books(html: str) -> List[Dict[str, str]]:
             title = "Без названия"
             
         price_tag = item.find("p", class_="price_color")
-        raw_price = price_tag.text.strip() if price_tag else "0"
+        raw_price = price_tag.text.strip() if price_tag else ""
         cleaned_price = raw_price.replace("£", "").replace("Â", "").strip()
 
         try:
             price_float = float(cleaned_price)
         except ValueError:
-            price_float = 0.0
+            price_float = None
 
         data.append({
             "Title": title,
